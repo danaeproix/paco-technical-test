@@ -7,6 +7,7 @@ import reactor.core.publisher.Mono;
 import technical.test.api.mapper.AirportMapper;
 import technical.test.api.mapper.FlightMapper;
 import technical.test.api.record.AirportRecord;
+import technical.test.api.record.FlightRecord;
 import technical.test.api.representation.FlightRepresentation;
 import technical.test.api.services.AirportService;
 import technical.test.api.services.FlightService;
@@ -29,6 +30,29 @@ public class FlightFacade {
                             FlightRepresentation flightRepresentation = this.flightMapper.convert(flightRecord);
                             flightRepresentation.setOrigin(this.airportMapper.convert(origin));
                             flightRepresentation.setDestination(this.airportMapper.convert(destination));
+                            return Mono.just(flightRepresentation);
+                        }));
+    }
+
+
+    public Mono<FlightRepresentation> createFlight(FlightRepresentation flightRep) {
+        FlightRecord flightRecord = flightMapper.convert(flightRep);
+        return flightService.saveFlight(flightRecord)
+                .map(flightMapper::convert);
+    }
+
+    public Flux<FlightRepresentation> getFlights(Double minPrice, Double maxPrice, String origin,
+                                                 String destination) {
+
+        return flightService.getFlights(minPrice, maxPrice, origin, destination)
+                .flatMap(flightRecord -> airportService.findByIataCode(flightRecord.getOrigin())
+                        .zipWith(airportService.findByIataCode(flightRecord.getDestination()))
+                        .flatMap(tuple -> {
+                            AirportRecord origin1 = tuple.getT1();
+                            AirportRecord destination1 = tuple.getT2();
+                            FlightRepresentation flightRepresentation = this.flightMapper.convert(flightRecord);
+                            flightRepresentation.setOrigin(this.airportMapper.convert(origin1));
+                            flightRepresentation.setDestination(this.airportMapper.convert(destination1));
                             return Mono.just(flightRepresentation);
                         }));
     }
