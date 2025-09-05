@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr" layout:decorate="~{decorators/master}"
+      xmlns:layout="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créer un vol</title>
+</head>
+<body>
+<header>
+    <h1>Création d'un nouveau vol</h1>
+</header>
+
+<section>
+    <form th:action="@{/admin/flights}" method="post">
+        <p>Origin: <input type="text" name="origin.iata" placeholder="Origin" required></p>
+        <p>Destination: <input type="text" name="destination.iata" placeholder="Destination" required></p>
+        <p>Price: <input type="number" step="any" name="price" placeholder="Price" required></p>
+        <p>Departure: <input type="datetime-local" name="departure" required></p>
+        <p>Arrival: <input type="datetime-local" name="arrival" required></p>
+        <p>Image URL: <input type="text" name="image" placeholder="Image URL"></p>
+        <button type="submit">Créer un vol</button>
+    </form>
+</section>
+</body>
+</html>
